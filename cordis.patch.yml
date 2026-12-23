@@ -1,0 +1,5 @@
+# dsh-unload-local: host half starts a loopback control server, client half
+# registers the guarded unload button in the conversation header.
+- insert:
+    - id: unload-local
+      name: dsh-unload-local
