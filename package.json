@@ -1,6 +1,6 @@
 {
   "name": "dsh-unload-local",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "DSH header button that unloads locally loaded llama-swap / LM Studio models and shows which one is loaded",
   "type": "module",
   "license": "MIT",
