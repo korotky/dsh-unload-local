@@ -105,6 +105,7 @@ test("model name links to the monitor when a monitor exists", async () => {
 	assert.equal(name.type, "a");
 	assert.equal(name.props.href, "http://127.0.0.1:5806/#monitor");
 	assert.equal(name.props.target, "_blank");
+	assert.equal(name.children.join(""), "qwen4-35b-a3b");
 });
 
 test("model name stays a plain span without a monitor", async () => {
