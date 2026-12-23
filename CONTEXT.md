@@ -7,11 +7,11 @@
 - Хост: Windows + WSL2 (Ubuntu), RTX 4070 Ti SUPER 16 ГБ, RAM 64 ГБ (WSL-лимит 18 ГБ).
 - llama-swap на `127.0.0.1:18082` (модели `qwen4-*`, `concurrencyLimit: 16`, `ttl: 900`).
 - LM Studio на `127.0.0.1:1234` (инстансы грузятся/выгружаются вручную).
-- DSH web: профиль `~/.dsh/profiles/web`, GUI `https://lega.korotkii.ru/`.
+- DSH web: профиль `~/.dsh/profiles/web`, GUI `https://<ваш-домен>/`.
 
 ## Подключение
 
-- Профиль: `dsh plugin --profile web add link:/home/lega/projects/dsh-unload-local`; пакет в `dependencies`, имя в `dsh.profile.bundles`.
+- Профиль: `dsh plugin --profile web add link:<home>/projects/dsh-unload-local`; пакет в `dependencies`, имя в `dsh.profile.bundles`.
 - Хост-часть: `lib/index.js` (control-сервер :11440). Клиент: `lib/client.js` (кнопка в слоте `conversation.session.header.utilities`).
 - DSH-профиль подхватывает патч `cordis.patch.yml` плагина; после правок клиентской части нужен refresh страницы.
 
