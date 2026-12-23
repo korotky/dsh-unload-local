@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { createControl } from "../lib/index.js";
+import { join } from "node:path";
 
 function fakeFetch(routes) {
 	return async (url, init = {}) => {
@@ -35,9 +36,11 @@ test("status lists loaded models from both backends", async () => {
 });
 
 test("status is empty when nothing is loaded and both backends are down", async () => {
-	const ctl = createControl({ fetchImpl: async () => { throw new Error("ECONNREFUSED"); } });
+	const { mkdtemp } = await import("node:fs/promises");
+	const { tmpdir } = await import("node:os");
+	const ctl = createControl({ fetchImpl: async () => { throw new Error("ECONNREFUSED"); }, runtimeDir: await mkdtemp(join(tmpdir(), "strata-e-")) });
 	const s = await ctl.status();
-	assert.deepEqual(s, { ok: true, swap: [], lmstudio: [], any: false });
+	assert.deepEqual(s, { ok: true, swap: [], lmstudio: [], monitor: null, any: false });
 });
 
 test("unload unloads every loaded instance and reports steps", async () => {
@@ -69,13 +72,39 @@ test("unload keeps going when one backend fails", async () => {
 });
 
 test("handle rejects non-loopback hosts and missing auth header", async () => {
-	const ctl = createControl({ fetchImpl: fakeFetch({}) });
+	const { mkdtemp } = await import("node:fs/promises");
+	const { tmpdir } = await import("node:os");
+	const ctl = createControl({ fetchImpl: fakeFetch({}), runtimeDir: await mkdtemp(join(tmpdir(), "strata-h-")) });
 	const res = { statusCode: 0, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end() {} };
 	ctl.handle({ method: "GET", url: "/status", headers: { host: "evil.example:80" } }, res);
 	assert.equal(res.statusCode, 403);
 	ctl.handle({ method: "GET", url: "/status", headers: { host: "127.0.0.1:11440" } }, res);
 	assert.equal(res.statusCode, 403); // no auth header
 	ctl.handle({ method: "GET", url: "/status", headers: { host: "127.0.0.1:11440", "x-dsh-plugin": "unload-local" } }, res);
-	await new Promise((r) => setImmediate(r));
+	await new Promise((r) => setTimeout(r, 100));
 	assert.equal(res.statusCode, 200);
+});
+test("monitor picks the freshest ready Strata instance", async () => {
+	const { mkdtemp, writeFile } = await import("node:fs/promises");
+	const { tmpdir } = await import("node:os");
+	const dir = await mkdtemp(join(tmpdir(), "strata-rt-"));
+	await writeFile(join(dir, "old.ready.json"), JSON.stringify({ api_state: "ready", bound_port: 5800, created_at: 1, model_id: "old" }));
+	await writeFile(join(dir, "new.ready.json"), JSON.stringify({ api_state: "ready", bound_port: 5806, created_at: 2, model_id: "qwen4-balanced" }));
+	await writeFile(join(dir, "stale.ready.json"), JSON.stringify({ api_state: "starting", bound_port: 5807, created_at: 3 }));
+	await writeFile(join(dir, "not-ready.txt"), "x");
+	const ctl = createControl({ runtimeDir: dir, fetchImpl: fakeFetch({}) });
+	const m = await ctl.monitor();
+	assert.equal(m.port, 5806);
+	assert.equal(m.url, "http://127.0.0.1:5806/#monitor");
+	assert.equal(m.modelId, "qwen4-balanced");
+	const s = await ctl.status();
+	assert.equal(s.monitor.port, 5806);
+});
+
+test("monitor is null when no ready instance", async () => {
+	const { mkdtemp } = await import("node:fs/promises");
+	const { tmpdir } = await import("node:os");
+	const dir = await mkdtemp(join(tmpdir(), "strata-empty-"));
+	const ctl = createControl({ runtimeDir: dir, fetchImpl: fakeFetch({}) });
+	assert.equal(await ctl.monitor(), null);
 });

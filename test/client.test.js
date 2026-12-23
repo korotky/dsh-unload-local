@@ -63,7 +63,7 @@ function component(exports) {
 function render(Comp) {
 	const el = Comp();
 	const kids = el.children || [];
-	return { name: kids.find((k) => k && k.type === "span"), button: kids.find((k) => k && k.type === "button") };
+	return { name: kids.find((k) => k && k.props && String(k.props.className).startsWith("unl-name")), button: kids.find((k) => k && k.type === "button") };
 }
 
 test("button is hidden while nothing is loaded", async () => {
@@ -95,4 +95,22 @@ test("two clicks unload, first one arms", async () => {
 	button.props.onClick();
 	await new Promise((r) => setImmediate(r));
 	assert.ok(fetches.some(([u, m]) => m === "POST" && u.endsWith("/unload")));
+});
+test("model name links to the monitor when a monitor exists", async () => {
+	const { exports } = harness({ ok: true, swap: ["qwen4-35b-a3b"], lmstudio: [], any: true,
+		monitor: { port: 5806, modelId: "m", url: "http://127.0.0.1:5806/#monitor" } });
+	const Comp = component(exports);
+	await new Promise((r) => setImmediate(r));
+	const { name } = render(Comp);
+	assert.equal(name.type, "a");
+	assert.equal(name.props.href, "http://127.0.0.1:5806/#monitor");
+	assert.equal(name.props.target, "_blank");
+});
+
+test("model name stays a plain span without a monitor", async () => {
+	const { exports } = harness();
+	const Comp = component(exports);
+	await new Promise((r) => setImmediate(r));
+	const { name } = render(Comp);
+	assert.equal(name.type, "span");
 });
