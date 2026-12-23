@@ -17,7 +17,7 @@ DSH-сессия живёт вечно, а локальная модель по�
 ## Установка
 
 ```bash
-dsh plugin --profile web add link:<home>/projects/dsh-unload-local
+dsh plugin --profile web add link:<путь-к-репо>
 ```
 
 Пакет попадает в `dependencies` профиля и в `dsh.profile.bundles`. После установки — обновить страницу DSH.

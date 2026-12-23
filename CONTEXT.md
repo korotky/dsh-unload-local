@@ -11,7 +11,7 @@
 
 ## Подключение
 
-- Профиль: `dsh plugin --profile web add link:<home>/projects/dsh-unload-local`; пакет в `dependencies`, имя в `dsh.profile.bundles`.
+- Профиль: `dsh plugin --profile web add link:<путь-к-репо>`; пакет в `dependencies`, имя в `dsh.profile.bundles`.
 - Хост-часть: `lib/index.js` (control-сервер :11440). Клиент: `lib/client.js` (кнопка в слоте `conversation.session.header.utilities`).
 - DSH-профиль подхватывает патч `cordis.patch.yml` плагина; после правок клиентской части нужен refresh страницы.
 
